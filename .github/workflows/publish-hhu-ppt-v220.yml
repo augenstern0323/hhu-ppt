@@ -1,0 +1,68 @@
+name: Publish hhu-ppt v2.2.0
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-hhu-ppt-v220.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the release commit
+        shell: bash
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Assemble and verify the skill
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/package"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/v2.1.0.zip" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/v2.1.0/hhu-ppt.zip"
+          printf '%s  %s\n' '7435de52d2c6ad25a723e7ea9282ac2c7658ef478fa28b1a0d733a3e697c45be' \
+            "$RUNNER_TEMP/v2.1.0.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/v2.1.0.zip" -d "$RUNNER_TEMP/package"
+          cp -R release-v2.2.0/hhu-ppt/. "$RUNNER_TEMP/package/hhu-ppt/"
+          cd "$RUNNER_TEMP/package"
+          zip -q -r -1 ../hhu-ppt.zip hhu-ppt -x '*/.DS_Store' '*/__pycache__/*' '*/__pycache__/'
+          cd "$RUNNER_TEMP"
+          unzip -tq hhu-ppt.zip
+          python3 - <<'PY'
+          from hashlib import sha256
+          from zipfile import ZipFile
+
+          fingerprint = sha256()
+          with ZipFile("hhu-ppt.zip") as bundle:
+              for name in sorted(name for name in bundle.namelist() if not name.endswith("/")):
+                  digest = sha256()
+                  with bundle.open(name) as stream:
+                      for block in iter(lambda: stream.read(1048576), b""):
+                          digest.update(block)
+                  fingerprint.update(name.encode("utf-8") + b"\0" + digest.digest())
+          if fingerprint.hexdigest() != "d580ebdc209b4d524e58dc4681c770f2cb2095ab0b93e832b0bd2a17019daf69":
+              raise SystemExit("The archive contents differ from the validated v2.2.0 bundle.")
+          PY
+          sha256sum hhu-ppt.zip > hhu-ppt.zip.sha256
+
+      - name: Upload the verified archive and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.2.0 "$RUNNER_TEMP/hhu-ppt.zip" "$RUNNER_TEMP/hhu-ppt.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "hhu-ppt v2.2.0" \
+            --notes-file release-v2.2.0/notes.md --draft
+          expected="sha256:$(cut -d ' ' -f1 "$RUNNER_TEMP/hhu-ppt.zip.sha256")"
+          uploaded="$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq \
+            '.[] | select(.tag_name == "v2.2.0" and .draft) | .assets[] | select(.name == "hhu-ppt.zip" and .state == "uploaded") | .digest')"
+          test "$uploaded" = "$expected"
+          gh release edit v2.2.0 --repo "$GITHUB_REPOSITORY" --draft=false --latest
