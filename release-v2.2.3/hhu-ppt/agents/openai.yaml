@@ -1,0 +1,4 @@
+interface:
+  display_name: "河海大学主题 PPT"
+  short_description: "用河海大学主题模板生成可编辑的学术或极简 PPTX"
+  default_prompt: "使用 $hhu-ppt 制作河海大学主题 PPTX。选河海学术时，请列出六套配色的视觉特点与适用场景供我选择，正文统一按核查表与已确认的汇报原稿排版。"

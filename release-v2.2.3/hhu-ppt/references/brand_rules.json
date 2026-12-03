@@ -1,0 +1,29 @@
+{
+  "blue": {
+    "templates": ["t1", "t2", "t3", "t4"],
+    "font": "Microsoft YaHei",
+    "series": ["004098", "367793", "925C34", "644A85"],
+    "stripe": "EEF3FA",
+    "ink": "17263A",
+    "icons": ["blue", "white", "transparent", "light-gray"]
+  },
+  "red": {
+    "templates": ["t5", "t6", "icons"],
+    "font": "Microsoft YaHei",
+    "series": ["A71923", "855B2E", "356961", "654A78"],
+    "stripe": "F9F0ED",
+    "ink": "2D2024",
+    "icons": ["red", "gold", "white", "light-gray"]
+  },
+  "academic": {
+    "t1": {"accent": "123E89", "tint": "EDF2FA", "rule": "BDCCE2", "trim": "123E89", "logo": "t4-image11"},
+    "t2": {"accent": "004098", "tint": "EEF2F7", "rule": "C9D5E5", "trim": "6A83B6", "logo": "t2-image36"},
+    "t3": {"accent": "00489D", "tint": "E9F3FC", "rule": "BAD6EB", "trim": "5B9BD5", "logo": "t4-image11"},
+    "t4": {"accent": "005BBB", "tint": "F1F6FC", "rule": "C9DEEF", "trim": "005BBB", "logo": "t4-image11"},
+    "t5": {"accent": "A71923", "tint": "FFF1E9", "rule": "E9D2C5", "trim": "CB232D", "logo": "t5-image09"},
+    "t6": {"accent": "A71923", "tint": "FFF6E9", "rule": "E8D6B5", "trim": "C9A063", "logo": "t6-image20"}
+  },
+  "embedded_logo_protection": {
+    "t6": {"2": [4], "10": [7]}
+  }
+}
